@@ -1,0 +1,6 @@
+{
+  "name": "Android PDF Reader & AI Workspace",
+  "description": "An interactive Material Design 3 PDF workspace featuring a complete, professional Android Flutter codebase (Clean Architecture + Riverpod + Firebase) alongside a fully-functional Web PDF Reader with real AI summaries, translation, and local PDF editing.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
