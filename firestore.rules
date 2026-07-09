@@ -1,14 +1,44 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper function to check if the user is authenticated
-    function isAuthenticated() {
+    // 1. Global safety net: deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable, hardened helpers
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    // Match any document in user's personal collection or general collections
-    match /{document=**} {
-      allow read, write: if true; // Flexible for the app's offline/online sync and guest/member access
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Match users collection and all user-scoped subcollections
+    match /users/{userId} {
+      // Allow read and write for the main user document (used for billing_profile and billing status)
+      allow read, write: if isOwner(userId);
+
+      // Match billing subcollection (used by React app)
+      match /billing/{document} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Match settings subcollection (used by React app workspace settings)
+      match /settings/{document} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Match pdfs subcollection (used by React app for storing PDF metadata)
+      match /pdfs/{pdfId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Match backups subcollection (used by Flutter Android app for storing backup snapshots)
+      match /backups/{backupId} {
+        allow read, write: if isOwner(userId);
+      }
     }
   }
 }

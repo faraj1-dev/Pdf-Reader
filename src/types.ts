@@ -5,6 +5,7 @@ export interface PDFFile {
   pageCount: number;
   isFavorite: boolean;
   dateAdded: string;
+  lastModified?: string; // Optional last modified date
   contentText: string; // Extracted text for AI processing
   localUrl?: string; // For rendering
   base64Data?: string; // For server-side modifications
@@ -31,7 +32,7 @@ export interface RemoteConfig {
 
 export type ViewMode = "interactive" | "flutter-code";
 
-export type AndroidTab = "home" | "library" | "premium" | "firebase" | "settings";
+export type AndroidTab = "home" | "library" | "recent" | "favorites" | "premium" | "firebase" | "settings" | "notes";
 
 export interface FlutterFile {
   path: string;

@@ -58,7 +58,7 @@ class FirebaseService {
       // Set defaults for ads and monetization configurations
       await remoteConfig.setDefaults(const {
         "ads_enabled": true,
-        "premium_subscription_annual_price": "$29.99",
+        "premium_subscription_annual_price": "$14.99",
         "enable_gemini_summarizer": true,
       });
       await remoteConfig.fetchAndActivate();

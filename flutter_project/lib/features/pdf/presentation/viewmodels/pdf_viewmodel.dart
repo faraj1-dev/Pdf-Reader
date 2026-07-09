@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/repositories/pdf_repository.dart';
 import '../../data/repositories/pdf_repository_impl.dart';
+import '../../../billing/services/billing_service.dart';
 
 // 1. Immutable State Class representing UI state
 class PdfState {
@@ -183,6 +184,10 @@ class PdfNotifier extends StateNotifier<PdfState> {
 
   // Document scan triggering (premium feature)
   Future<String?> scanDocument(File imageFile) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required to use OCR.");
+      return null;
+    }
     state = state.copyWith(isLoading: true);
     try {
       final text = await _repository.performOcr(imageFile);
@@ -190,6 +195,166 @@ class PdfNotifier extends StateNotifier<PdfState> {
       return text;
     } catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: "OCR failed: $e");
+      return null;
+    }
+  }
+
+  // AI Summary triggering (premium feature)
+  Future<String?> summarizeDocument(File pdfFile, String textContent) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required for AI Summary.");
+      return null;
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final summary = await _repository.getAiSummary(pdfFile, textContent);
+      state = state.copyWith(isLoading: false);
+      return summary;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: "AI Summary failed: $e");
+      return null;
+    }
+  }
+
+  // AI Translation triggering (premium feature)
+  Future<String?> translateDocument(String textContent, String targetLanguage) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required for AI Translation.");
+      return null;
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final translation = await _repository.getAiTranslation(textContent, targetLanguage);
+      state = state.copyWith(isLoading: false);
+      return translation;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: "AI Translation failed: $e");
+      return null;
+    }
+  }
+
+  // Merge PDFs (premium feature)
+  Future<File?> mergeDocuments(List<File> files, String outputFileName) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required to Merge PDFs.");
+      return null;
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final merged = await _repository.mergePdfs(files, outputFileName);
+      state = state.copyWith(isLoading: false);
+      refreshLibrary();
+      return merged;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: "PDF Merge failed: $e");
+      return null;
+    }
+  }
+
+  // Split PDF (premium feature)
+  Future<List<File>?> splitDocument(File file, List<int> pageIndices) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required to Split PDFs.");
+      return null;
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final splitFiles = await _repository.splitPdf(file, pageIndices);
+      state = state.copyWith(isLoading: false);
+      refreshLibrary();
+      return splitFiles;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: "PDF Split failed: $e");
+      return null;
+    }
+  }
+
+  // Compress PDF (premium feature)
+  Future<File?> compressDocument(File file, double compressionRatio) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required to Compress PDFs.");
+      return null;
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final compressed = await _repository.compressPdf(file, compressionRatio);
+      state = state.copyWith(isLoading: false);
+      refreshLibrary();
+      return compressed;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: "Compression failed: $e");
+      return null;
+    }
+  }
+
+  // Watermark PDF (premium feature)
+  Future<File?> watermarkDocument(File file, String watermarkText) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required to apply Watermarks.");
+      return null;
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final watermarked = await _repository.watermarkPdf(file, watermarkText);
+      state = state.copyWith(isLoading: false);
+      refreshLibrary();
+      return watermarked;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: "Watermark failed: $e");
+      return null;
+    }
+  }
+
+  // Password Protect PDF (premium feature)
+  Future<File?> protectDocument(File file, String password) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required to password protect PDFs.");
+      return null;
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final protected = await _repository.protectPdf(file, password);
+      state = state.copyWith(isLoading: false);
+      refreshLibrary();
+      return protected;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: "Password protection failed: $e");
+      return null;
+    }
+  }
+
+  // Digital Signature PDF (premium feature)
+  Future<File?> addSignatureToDocument(File file, List<double> points, int pageNum) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required to digitally sign PDFs.");
+      return null;
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final signed = await _repository.addSignature(file, points, pageNum);
+      state = state.copyWith(isLoading: false);
+      refreshLibrary();
+      return signed;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: "Digital signature placement failed: $e");
+      return null;
+    }
+  }
+
+  // Image to PDF Conversion (premium feature)
+  Future<File?> imageToPdfDocument(List<File> images, String outputFileName) async {
+    if (!BillingService.instance.isPremiumUser) {
+      state = state.copyWith(errorMessage: "Premium upgrade required for Image to PDF conversion.");
+      return null;
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final pdf = await _repository.imageToPdf(images, outputFileName);
+      state = state.copyWith(isLoading: false);
+      refreshLibrary();
+      return pdf;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: "Image-to-PDF conversion failed: $e");
       return null;
     }
   }
